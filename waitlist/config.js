@@ -18,7 +18,7 @@ window.WAITLIST_CONFIG = {
   guideUrl: "https://github.com/git-sd/Hythe-Prototype/blob/main/INSTALL.md",
   installButton: "Download for Windows",
   installTitle: "Install",
-  installIntro: "Download the installer and double-click it. No compiling, no Rust, no admin rights. Hythe keeps itself up to date.",
+  installIntro: "Download the installer and double-click it. Windows asks for admin rights to install into Program Files. No compiling, no Rust. Hythe keeps itself up to date.",
   installNote: "Windows 10 and 11. You need git for source control. Agents are optional: Hythe uses whichever ones you have installed.",
   footer: "© Hythe",
 
@@ -49,7 +49,7 @@ window.WAITLIST_CONFIG = {
     { q: "Do my teammates all need Hythe?",
       a: "To join a thread or edit live, yes. Anyone else just sees a normal git repository with one extra branch for the threads." },
     { q: "How do I install it?",
-      a: "Download Hythe-Setup from the latest GitHub release and double-click it. It installs for your user, adds a Start menu shortcut and updates itself whenever a new version is out. Nothing to compile." },
+      a: "Download Hythe-Setup from the latest GitHub release and double-click it. Windows asks for admin rights to install into Program Files. It adds a Start menu shortcut and updates itself whenever a new version is out. Nothing to compile." },
     { q: "What do I need?",
       a: "Windows 10 or 11 and git. You do not need Rust. Agents are optional: install any you want to use and Hythe finds them." },
     { q: "Is this finished?",

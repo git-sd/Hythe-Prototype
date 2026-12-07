@@ -31,6 +31,8 @@ cargo build --release -p hythe -p hythe-agent
 if ($LASTEXITCODE -ne 0) { throw "building the app failed" }
 
 $payload = (Resolve-Path "target\dist\release").Path
+if (-not (Test-Path "$payload\hythe.exe")) { throw "hythe.exe not found in payload: $payload" }
+if (-not (Test-Path "$payload\hythe-agent.exe")) { throw "hythe-agent.exe not found in payload: $payload" }
 New-Item -ItemType Directory -Force dist | Out-Null
 & $iscc "/DMyVersion=$Version" "/DPayload=$payload" "installer\hythe.iss"
 if ($LASTEXITCODE -ne 0) { throw "building the installer failed" }

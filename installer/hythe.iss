@@ -1,6 +1,6 @@
 ; Hythe Windows installer (Inno Setup 6). Built by installer\build-installer.ps1:
 ;   ISCC.exe /DMyVersion=0.1.13 /DPayload=<folder with hythe.exe> installer\hythe.iss
-; Installs for the current user (no admin), with the usual wizard.
+; Installs per-machine (admin), with the usual wizard.
 
 #ifndef MyVersion
   #define MyVersion "0.0.0"
@@ -18,7 +18,7 @@ AppPublisher=Hythe
 AppPublisherURL=https://github.com/git-sd/Hythe-Prototype
 AppSupportURL=https://github.com/git-sd/Hythe-Prototype/issues
 AppUpdatesURL=https://github.com/git-sd/Hythe-Prototype/releases
-DefaultDirName={userpf}\Hythe
+DefaultDirName={commonpf}\Hythe
 DefaultGroupName=Hythe
 DisableProgramGroupPage=no
 DisableDirPage=no
@@ -26,7 +26,7 @@ DisableReadyPage=no
 DisableWelcomePage=no
 LicenseFile=license.txt
 AllowNoIcons=yes
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
 OutputDir=..\dist
 OutputBaseFilename=Hythe-Setup-{#MyVersion}
 SetupIconFile=..\assets\hythe.ico
@@ -36,8 +36,8 @@ WizardImageFile=wizard-side.bmp
 WizardSmallImageFile=wizard-small.bmp
 Compression=lzma2/max
 SolidCompression=yes
-ArchitecturesInstallIn64BitMode=x64compatible
-CloseApplications=yes
+ArchitecturesInstallIn64BitMode=x64os
+CloseApplications=no
 RestartApplications=no
 VersionInfoVersion={#MyVersion}.0
 VersionInfoDescription=Hythe Setup
@@ -79,8 +79,11 @@ begin
   if CurStep = ssPostInstall then
   begin
     // Remove what the old single-file setup (0.1.12 and the first 0.1.13 build) left behind.
-    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Hythe');
-    DeleteFile(ExpandConstant('{app}\Uninstall.exe'));
+    // Only delete if the key exists, so this never aborts the install.
+    if RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Hythe') then
+      RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Hythe');
+    if FileExists(ExpandConstant('{app}\Uninstall.exe')) then
+      DeleteFile(ExpandConstant('{app}\Uninstall.exe'));
   end;
 end;
 
