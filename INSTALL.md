@@ -1,7 +1,8 @@
 # Installing Hythe (Windows)
 
-1. Download **Hythe-Setup-x.y.z.exe** from the [latest release](../../releases/latest).
+1. Download **Hythe-Setup.exe** from the [Hythe website](https://hythe.vercel.app/#install).
 2. Double-click it and follow the wizard (Next, Install, Finish). Windows will ask for admin rights — that's needed to install into Program Files. No Rust needed. It adds a Start menu shortcut and an optional desktop shortcut. Windows may show a "protected your PC" warning the first time because the installer isn't code-signed: choose **More info > Run anyway**.
+   Hythe currently ships as a 64-bit x64 app and requires 64-bit Windows 10 or 11.
 3. Install [Git](https://git-scm.com) if you don't have it: Hythe uses it for source control, threads and chat.
 4. Optional: install the agent CLIs you want to talk to (`claude`, `copilot`, `codex`, `gemini`, ...). Hythe finds them on your PATH.
 

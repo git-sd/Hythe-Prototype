@@ -37,6 +37,7 @@ WizardSmallImageFile=wizard-small.bmp
 Compression=lzma2/max
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64os
+ArchitecturesAllowed=x64os
 CloseApplications=no
 RestartApplications=no
 VersionInfoVersion={#MyVersion}.0
@@ -82,8 +83,8 @@ begin
     // Only delete if the key exists, so this never aborts the install.
     if RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Hythe') then
       RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Hythe');
-    if FileExists(ExpandConstant('{app}\Uninstall.exe')) then
-      DeleteFile(ExpandConstant('{app}\Uninstall.exe'));
+    { Inno Setup creates the current uninstaller during this installation.
+      Deleting {app}\Uninstall.exe here would break uninstall for this version. }
   end;
 end;
 

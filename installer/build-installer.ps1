@@ -40,4 +40,7 @@ if ($LASTEXITCODE -ne 0) { throw "building the installer failed" }
 $out = "dist\Hythe-Setup-$Version.exe"
 $hash = (Get-FileHash $out -Algorithm SHA256).Hash.ToLower()
 "$hash  Hythe-Setup-$Version.exe" | Set-Content "dist\Hythe-Setup-$Version.exe.sha256"
+# Keep the stable same-site download current whenever a release installer is built.
+New-Item -ItemType Directory -Force "waitlist\downloads" | Out-Null
+Copy-Item -LiteralPath $out -Destination "waitlist\downloads\Hythe-Setup.exe" -Force
 "{0} ({1:N1} MB)" -f $out, ((Get-Item $out).Length / 1MB)

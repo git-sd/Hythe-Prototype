@@ -58,7 +58,7 @@ Other services this page talks to
 
 - randomuser.me serves the profile pictures in the demo, so it sees the usual request details from your browser, such as your IP address.
 
-- GitHub hosts the code. When you follow an install link you're on GitHub, and GitHub's privacy statement applies there.
+- GitHub hosts the source code. The Windows installer is downloaded from the Hythe website. If you visit the source repository, GitHub's privacy statement applies there.
 
 Everything else on this page, including the fonts, is served from this site.
 

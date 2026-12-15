@@ -11,15 +11,14 @@ window.WAITLIST_CONFIG = {
   sub: "Hythe is a code editor where teammates and AI agents like Claude and Copilot work in the same conversation, right next to the code they're changing.",
 
   // >>> INSTALL <<<
-  // Every install button opens `installUrl`: the newest release, which holds the Windows installer.
+  // The installer is served from this site so visitors download without leaving it.
   repoUrl: "https://github.com/git-sd/Hythe-Prototype",
-  installUrl: "https://github.com/git-sd/Hythe-Prototype/releases/latest",
-  releaseApi: "https://api.github.com/repos/git-sd/Hythe-Prototype/releases/latest",
+  installUrl: "/downloads/Hythe-Setup.exe",
   guideUrl: "https://github.com/git-sd/Hythe-Prototype/blob/main/INSTALL.md",
   installButton: "Download for Windows",
   installTitle: "Install",
   installIntro: "Download the installer and double-click it. Windows asks for admin rights to install into Program Files. No compiling, no Rust. Hythe keeps itself up to date.",
-  installNote: "Windows 10 and 11. You need git for source control. Agents are optional: Hythe uses whichever ones you have installed.",
+  installNote: "64-bit Windows 10 or 11 (x64). You need git for source control. Agents are optional: Hythe uses whichever ones you have installed.",
   footer: "© Hythe",
 
   // >>> AGENTS <<<  The coding-agent CLIs Hythe looks for on your PATH (see src/ai.rs).
@@ -49,9 +48,9 @@ window.WAITLIST_CONFIG = {
     { q: "Do my teammates all need Hythe?",
       a: "To join a thread or edit live, yes. Anyone else just sees a normal git repository with one extra branch for the threads." },
     { q: "How do I install it?",
-      a: "Download Hythe-Setup from the latest GitHub release and double-click it. Windows asks for admin rights to install into Program Files. It adds a Start menu shortcut and updates itself whenever a new version is out. Nothing to compile." },
+      a: "Download Hythe-Setup from this website and double-click it. Windows asks for admin rights to install into Program Files. It adds a Start menu shortcut and updates itself whenever a new version is out. Nothing to compile." },
     { q: "What do I need?",
-      a: "Windows 10 or 11 and git. You do not need Rust. Agents are optional: install any you want to use and Hythe finds them." },
+      a: "64-bit Windows 10 or 11 (x64) and git. You do not need Rust. Agents are optional: install any you want to use and Hythe finds them." },
     { q: "Is this finished?",
       a: "No. Hythe is a prototype under active development, so expect rough edges and frequent changes. Keep your work committed in git." }
   ],
