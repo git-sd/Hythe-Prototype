@@ -577,13 +577,7 @@
     else if (a === "website") toast("Another repository. Each repo keeps its own threads.");
     else if (a === "hythe") { S.filesOpen = !S.filesOpen; drawSide(); }
     else if (a === "addRepo") toast("Open a folder or clone from GitHub");
-    else if (a === "newThread") {
-      var items = [{ label: "New thread", icon: "plus", run: function () { newThread(); } }];
-      (C.agents || []).forEach(function (g) {
-        items.push({ label: "New " + esc(g.name) + " thread", icon: "sparkle", run: function () { newThread("@" + g.cmd + " "); } });
-      });
-      openPop(b, items);
-    }
+    else if (a === "newThread") newThread();
   });
 
   // thread feed: comments, replies, diff cards, message buttons
