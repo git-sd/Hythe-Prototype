@@ -395,10 +395,7 @@
     if (S.filesOpen) Object.keys(FILES).forEach(function (p) {
       h += row('data-file="' + esc(p) + '"', "in2" + (S.file === p && !S.hist ? " on" : ""), ic("file") + esc(p.split("/").pop()) + ' <span class="faint">' + esc(p.indexOf("/") > 0 ? p.split("/")[0] : "") + "</span>");
     });
-    h += '<div class="sh">Threads<span class="grow"></span><button class="ib" data-side="newThread" title="New thread">' + ic("plus") + "</button></div>" +
-      (C.agents || []).map(function (g) {
-        return row('data-agent="' + esc(g.cmd) + '"', "", ic("sparkle") + "New " + esc(g.name) + " thread");
-      }).join("");
+    h += '<div class="sh">Threads<span class="grow"></span><button class="ib" data-side="newThread" title="New thread">' + ic("plus") + "</button></div>";
     side.innerHTML = h;
   }
 
@@ -580,10 +577,12 @@
     else if (a === "website") toast("Another repository. Each repo keeps its own threads.");
     else if (a === "hythe") { S.filesOpen = !S.filesOpen; drawSide(); }
     else if (a === "addRepo") toast("Open a folder or clone from GitHub");
-    else if (a === "newThread") newThread();
-    else if (b.hasAttribute("data-agent")) {
-      var agent = b.getAttribute("data-agent");
-      newThread("@" + agent + " ");
+    else if (a === "newThread") {
+      var items = [{ label: "New thread", icon: "plus", run: function () { newThread(); } }];
+      (C.agents || []).forEach(function (g) {
+        items.push({ label: "New " + esc(g.name) + " thread", icon: "sparkle", run: function () { newThread("@" + g.cmd + " "); } });
+      });
+      openPop(b, items);
     }
   });
 
