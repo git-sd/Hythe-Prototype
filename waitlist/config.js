@@ -16,7 +16,7 @@ window.WAITLIST_CONFIG = {
   waitlistUrl: "https://hythe.vercel.app/api/waitlist",
   waitlistButton: "Join the waitlist",
   waitlistTitle: "Join the waitlist",
-  waitlistIntro: "Hythe isn't ready for download yet. Enter your email and we'll let you know when it is.",
+  waitlistIntro: "Hythe isn't ready for download yet. Join the waitlist and we'll email you when it's ready.",
   waitlistNote: "No spam. We'll email you once Hythe is available, and you can unsubscribe at any time.",
   waitlistPlaceholder: "you@example.com",
   footer: "© Hythe",

@@ -404,7 +404,7 @@ img.av{object-fit:cover;display:block}
 
 /* ---------- waitlist card (hero, right) ---------- */
 .waitlist{background:var(--page);border:1px solid var(--border);border-radius:6px;overflow:hidden}
-.wform{display:flex;gap:10px;padding:14px;border-top:1px solid var(--border)}
+.wform{display:flex;gap:10px;padding:14px 14px 12px;border-top:1px solid var(--border);align-items:stretch}
 .wform input{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:3px;padding:9px 12px;font-size:14px;color:var(--text);outline:0}
 .wform input::placeholder{color:var(--faint)}
 .wform input:focus{border-color:var(--brand)}
@@ -419,7 +419,7 @@ img.av{object-fit:cover;display:block}
 .cmds{margin:0;padding:12px 14px;background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);font:13px/1.85 var(--mono);color:var(--text);white-space:pre-wrap;word-break:break-all}
 .cmds .pr{color:var(--faint);user-select:none}
 .iact{display:flex;align-items:center;gap:16px;padding:14px}
-.ibtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--brand-btn);color:#fff;border-radius:3px;padding:9px 16px;font-size:14px;transition:background-color .15s}
+.ibtn{display:inline-flex;align-items:center;gap:8px;border:0;text-decoration:none;background:var(--brand-btn);color:#fff;border-radius:3px;padding:9px 16px;font-size:14px;transition:background-color .15s}
 .ibtn:hover{background:var(--brand-btn-hover)}
 .ibtn .ic{width:15px;height:15px}
 .ilink{font-size:13.5px;color:var(--dim);text-underline-offset:3px;transition:color .15s}
