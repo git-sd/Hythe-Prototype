@@ -382,14 +382,13 @@
     var row = function (attrs, cls, inner) { return '<button class="row ' + cls + '" ' + attrs + ">" + inner + "</button>"; };
     var h = '<div class="sh">Projects<span class="grow"></span><button class="ib" data-side="addRepo" title="Add a repository">' + ic("plus") + "</button></div>" +
       row('data-side="website"', "", ic("folder") + "website") +
-      row('data-side="hythe"', "", ic("folder") + "hythe<span class=\"grow\"></span>" + ic("more"));
-    F.forEach(function (f, i) {
-      var on = S.active === "f" + i;
-      h += row('data-feat="' + i + '"', "in" + (on ? " on" : ""), ic("sparkle") + esc(f.thread) + (on ? '<span class="busy"></span>' : ""));
-    });
-    h += '<div class="sh">Files<span class="grow"></span><button class="ib" data-side="toggleFiles" title="Toggle files">' + ic(S.filesOpen ? "chev" : "chevr") + "</button></div>";
+      row('data-side="hythe"', "", ic("folder") + "hythe<span class=\"grow\"></span>" + ic(S.filesOpen ? "chev" : "chevr"));
     if (S.filesOpen) Object.keys(FILES).forEach(function (p) {
-      h += row('data-file="' + esc(p) + '"', "in2" + (S.file === p && !S.hist ? " on" : ""), ic("file") + esc(p.split("/").pop()) + ' <span class="faint">' + esc(p.indexOf("/") > 0 ? p.split("/")[0] : "") + "</span>");
+      var proj = p.split("/")[0];
+      if (proj === "src" || proj === "tests" || proj === "crates") proj = "hythe";
+      if (proj === "hythe") {
+        h += row('data-file="' + esc(p) + '"', "in2" + (S.file === p && !S.hist ? " on" : ""), ic("file") + esc(p.split("/").pop()) + ' <span class="faint">hythe</span>');
+      }
     });
     h += '<div class="sh">Threads<span class="grow"></span><button class="ib" data-side="newThread" title="New thread">' + ic("plus") + "</button></div>";
     S.extras.forEach(function (x, i) {
@@ -573,9 +572,8 @@
       drawEditor(); drawSide(); return;
     }
     var a = b.getAttribute("data-side");
-    if (a === "toggleFiles") { S.filesOpen = !S.filesOpen; drawSide(); }
+    if (a === "hythe") { S.filesOpen = !S.filesOpen; drawSide(); }
     else if (a === "website") toast("Another repository. Each repo keeps its own threads.");
-    else if (a === "hythe") { S.filesOpen = !S.filesOpen; drawSide(); }
     else if (a === "addRepo") toast("Open a folder or clone from GitHub");
     else if (a === "newThread") newThread();
   });
