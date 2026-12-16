@@ -431,7 +431,7 @@
     drawSide(); drawEditor();
   }
   function newThread(prefill) {
-    S.extras.push({ title: "New thread " + (S.extras.length + 1) });
+    S.extras.push({ title: "Thread " + (S.extras.length + 1) });
     showExtra(S.extras.length - 1);
     var say = $("say"); say.value = prefill || ""; say.focus({ preventScroll: true });
   }
