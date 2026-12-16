@@ -96,7 +96,7 @@ a{color:inherit}
 .ib:hover{background:var(--hover);color:var(--text)}
 .ib.on{background:var(--selected);color:var(--text)}
 .ib .ic[data-i=min],.ib .ic[data-i=max],.ib .ic[data-i=close]{width:12px;height:12px}
-.av{flex:none;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font:10px var(--sans);color:#fff;overflow:visible}
+.av{flex:none;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font:10px var(--sans);color:#fff;overflow:hidden}
 .u1{background:#9b5de5}.u2{background:#e8553e}.u3{background:#2f9e8f}
 .ag{background:none;border:1.5px solid currentColor}
 .ag.claude{color:var(--claude)}.ag.copilot{color:var(--copilot)}
@@ -104,13 +104,13 @@ a{color:inherit}
 
 /* ---------- animated character avatars ---------- */
 .av-char{position:relative;width:100%;height:100%;border-radius:50%;animation:avFloat 3s ease-in-out infinite}
-.av-face{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:70%;height:70%;display:flex;flex-direction:column;align-items:center;gap:3px}
-.eye{width:4px;height:4px;background:#fff;border-radius:50%;animation:avBlink 4s infinite}
+.av-face{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:65%;height:65%;display:flex;flex-direction:column;align-items:center;gap:2px}
+.eye{width:3px;height:3px;background:#fff;border-radius:50%;animation:avBlink 4s infinite}
 .eye:nth-child(2){animation-delay:0.5s}
-.mouth{width:8px;height:3px;background:#fff;border-radius:2px;animation:avSmile 3s ease-in-out infinite}
+.mouth{width:5px;height:2px;background:#fff;border-radius:1px;animation:avSmile 3s ease-in-out infinite}
 @keyframes avFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
 @keyframes avBlink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(0.1)}}
-@keyframes avSmile{0%,100%{height:3px}50%{height:4px}}
+@keyframes avSmile{0%,100%{height:2px}50%{height:3px}}
 
 .side{flex:none;width:230px;display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--border)}
 .side .hdr{border-bottom:0}
