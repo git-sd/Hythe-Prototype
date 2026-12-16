@@ -66,9 +66,9 @@
   var F = C.features || [];
   var ic = function (n) { return '<i class="ic" data-i="' + n + '"></i>'; };
   var AV = {
-    you: '<img class="av u1" src="https://randomuser.me/api/portraits/women/68.jpg" alt="" loading="lazy">',   // Maya, the demo's user
-    sam: '<img class="av u2" src="https://randomuser.me/api/portraits/men/32.jpg" alt="" loading="lazy">',
-    ada: '<img class="av u3" src="https://randomuser.me/api/portraits/women/44.jpg" alt="" loading="lazy">',
+    you: '<div class="av u1 av-char" style="background:#8f57f6"><div class="av-face"><div class="eye"></div><div class="eye"></div><div class="mouth"></div></div></div>',   // John, the demo's user
+    sam: '<div class="av u2 av-char" style="background:#e8553e"><div class="av-face"><div class="eye"></div><div class="eye"></div><div class="mouth"></div></div></div>',
+    ada: '<div class="av u3 av-char" style="background:#2f9e8f"><div class="av-face"><div class="eye"></div><div class="eye"></div><div class="mouth"></div></div></div>',
     claude: '<span class="av ag claude">' + ic("sparkle") + "</span>",
     copilot: '<span class="av ag copilot">C</span>'
   };
@@ -373,7 +373,7 @@
     var t = ln.querySelector(".t"), x = e.clientX - t.getBoundingClientRect().left;
     measure();
     var me = codeEl.querySelector(".cur.me");
-    if (!me) { codeEl.insertAdjacentHTML("beforeend", '<i class="cur me" data-n="Maya"></i>'); me = codeEl.querySelector(".cur.me"); }
+    if (!me) { codeEl.insertAdjacentHTML("beforeend", '<i class="cur me" data-n="John"></i>'); me = codeEl.querySelector(".cur.me"); }
     placeCursor(me, lns, Math.max(0, Math.round(x / cw)));
   });
 
@@ -615,7 +615,7 @@
     var f = e.target.closest(".reply"); if (!f) return;
     e.preventDefault();
     var inp = f.querySelector("input"), t = inp.value.trim(); if (!t) return;
-    f.insertAdjacentHTML("beforebegin", '<div class="who">' + AV.you + "Maya</div>" + esc(t));
+    f.insertAdjacentHTML("beforebegin", '<div class="who">' + AV.you + "John</div>" + esc(t));
     inp.value = "";
     var cnt = f.closest(".body").querySelector(".cnt"), n = (parseInt(cnt.textContent, 10) || 1) + 1;
     cnt.textContent = n + " comments";
