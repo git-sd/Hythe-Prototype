@@ -387,14 +387,14 @@
       var on = S.active === "f" + i;
       h += row('data-feat="' + i + '"', "in" + (on ? " on" : ""), ic("sparkle") + esc(f.thread) + (on ? '<span class="busy"></span>' : ""));
     });
+    h += '<div class="sh">Files<span class="grow"></span><button class="ib" data-side="toggleFiles" title="Toggle files">' + ic(S.filesOpen ? "chev" : "chevr") + "</button></div>";
+    if (S.filesOpen) Object.keys(FILES).forEach(function (p) {
+      h += row('data-file="' + esc(p) + '"', "in2" + (S.file === p && !S.hist ? " on" : ""), ic("file") + esc(p.split("/").pop()) + ' <span class="faint">' + esc(p.indexOf("/") > 0 ? p.split("/")[0] : "") + "</span>");
+    });
     h += '<div class="sh">Threads<span class="grow"></span><button class="ib" data-side="newThread" title="New thread">' + ic("plus") + "</button></div>";
     S.extras.forEach(function (x, i) {
       var on = S.active === "x" + i;
       h += row('data-extra="' + i + '"', "in" + (on ? " on" : ""), ic("sparkle") + "Hythe · " + esc(x.title) + (on ? '<span class="busy"></span>' : ""));
-    });
-    h += row('data-side="files"', "in dim", ic(S.filesOpen ? "chev" : "chevr") + "Files");
-    if (S.filesOpen) Object.keys(FILES).forEach(function (p) {
-      h += row('data-file="' + esc(p) + '"', "in2" + (S.file === p && !S.hist ? " on" : ""), ic("file") + esc(p.split("/").pop()) + ' <span class="faint">' + esc(p.indexOf("/") > 0 ? p.split("/")[0] : "") + "</span>");
     });
     side.innerHTML = h;
   }
@@ -573,7 +573,7 @@
       drawEditor(); drawSide(); return;
     }
     var a = b.getAttribute("data-side");
-    if (a === "files") { S.filesOpen = !S.filesOpen; drawSide(); }
+    if (a === "toggleFiles") { S.filesOpen = !S.filesOpen; drawSide(); }
     else if (a === "website") toast("Another repository. Each repo keeps its own threads.");
     else if (a === "hythe") { S.filesOpen = !S.filesOpen; drawSide(); }
     else if (a === "addRepo") toast("Open a folder or clone from GitHub");
