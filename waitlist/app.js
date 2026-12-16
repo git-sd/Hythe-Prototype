@@ -396,9 +396,9 @@
       h += row('data-file="' + esc(p) + '"', "in2" + (S.file === p && !S.hist ? " on" : ""), ic("file") + esc(p.split("/").pop()) + ' <span class="faint">' + esc(p.indexOf("/") > 0 ? p.split("/")[0] : "") + "</span>");
     });
     h += '<div class="sh">Threads<span class="grow"></span><button class="ib" data-side="newThread" title="New thread">' + ic("plus") + "</button></div>" +
-      row('data-side="newTerm"', "", ic("term") + "New terminal") +
-      row('data-side="newClaude"', "", ic("sparkle") + "New Claude Code thread") +
-      row('data-side="newCopilot"', "", ic("sparkle") + "New GitHub Copilot thread");
+      (C.agents || []).map(function (g) {
+        return row('data-agent="' + esc(g.cmd) + '"', "", ic("sparkle") + "New " + esc(g.name) + " thread");
+      }).join("");
     side.innerHTML = h;
   }
 
@@ -581,9 +581,10 @@
     else if (a === "hythe") { S.filesOpen = !S.filesOpen; drawSide(); }
     else if (a === "addRepo") toast("Open a folder or clone from GitHub");
     else if (a === "newThread") newThread();
-    else if (a === "newTerm") { if (!S.term || S.hist) toggleTerm(); S.so = false; layout(); }
-    else if (a === "newClaude") newThread("@claude ");
-    else if (a === "newCopilot") newThread("@copilot ");
+    else if (b.hasAttribute("data-agent")) {
+      var agent = b.getAttribute("data-agent");
+      newThread("@" + agent + " ");
+    }
   });
 
   // thread feed: comments, replies, diff cards, message buttons
