@@ -106,16 +106,24 @@ impl App {
         let mut col = column![
             container(
                 row![
-                    text("Since").size(14).color(theme::TEXT_DIM),
-                    text(if branch.is_empty() { "HEAD".to_string() } else { branch }).size(14),
-                    text(format!("+{added}")).size(14).color(theme::ADDED),
-                    text(format!("−{removed}")).size(14).color(theme::REMOVED),
+                    text("Since").size(12).color(theme::TEXT_DIM),
+                    container(
+                        text(if branch.is_empty() { "HEAD".to_string() } else { branch })
+                            .size(13)
+                            .wrapping(text::Wrapping::None),
+                    )
+                    .width(Length::Fill)
+                    .clip(true),
+                    text(format!("+{added}")).size(12).color(theme::ADDED),
+                    text(format!("−{removed}")).size(12).color(theme::REMOVED),
                     icon(Icon::ChevronDown, 11.0, theme::TEXT_FAINT),
                 ]
-                .spacing(6)
+                .spacing(5)
                 .align_y(Alignment::Center),
             )
-            .padding([12, 16]),
+            .height(Length::Fixed(30.0))
+            .padding([0, 12])
+            .align_y(Alignment::Center),
             divider_h(),
         ];
         if s.changes.is_empty() {

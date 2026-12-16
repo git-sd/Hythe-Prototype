@@ -132,6 +132,48 @@ pub fn mention_matches(input: &str, known: &[AgentDef]) -> Vec<AgentDef> {
     known.iter().filter(|a| a.name.starts_with(&p) && a.name != p).cloned().collect()
 }
 
+/// GitHub usernames of repository contributors mentioned in a code thread.
+/// Only contributors with at least one commit and a verifiable GitHub login qualify.
+fn person_mentions(text: &str, repo: &hythe_git::Repo) -> Vec<String> {
+    let eligible: HashSet<String> = repo
+        .contributors()
+        .into_iter()
+        .filter(|c| c.commits > 0)
+        .filter_map(|c| hythe_git::noreply_login(&c.email))
+        .collect();
+    let mut found = Vec::new();
+    for word in text.split_whitespace() {
+        let Some(name) = word.strip_prefix('@') else { continue };
+        let name = name.trim_end_matches(|c: char| !(c.is_ascii_alphanumeric() || c == '-'));
+        if !name.is_empty() {
+            if let Some(login) = eligible.iter().find(|login| login.eq_ignore_ascii_case(name)) {
+                if !found.iter().any(|seen: &String| seen.eq_ignore_ascii_case(login)) {
+                    found.push(login.clone());
+                }
+            }
+        }
+    }
+    found
+}
+
+/// The GitHub contributors who match the unfinished `@word` in a code-thread composer.
+fn person_mention_matches(input: &str, members: &[crate::Member]) -> Vec<String> {
+    let Some(tok) = input.rsplit(char::is_whitespace).next() else { return Vec::new() };
+    let Some(prefix) = tok.strip_prefix('@') else { return Vec::new() };
+    let prefix = prefix.to_ascii_lowercase();
+    let mut matches = Vec::new();
+    for member in members.iter().filter(|m| m.commits > 0) {
+        let Some(login) = member.login.as_deref().filter(|l| hythe_git::is_github_login(l)) else { continue };
+        if login.to_ascii_lowercase().starts_with(&prefix)
+            && !login.eq_ignore_ascii_case(&prefix)
+            && !matches.iter().any(|seen: &String| seen.eq_ignore_ascii_case(login))
+        {
+            matches.push(login.to_string());
+        }
+    }
+    matches
+}
+
 /// `input` with its unfinished `@word` replaced by `@name `.
 pub fn complete_mention(input: &str, name: &str) -> String {
     let cut = input.rfind('@').unwrap_or(input.len());
@@ -205,6 +247,8 @@ pub struct Turn {
 pub enum AiMsg {
     New,
     Select(usize),
+    /// Close the conversation view while keeping the saved thread in the list.
+    Close(usize),
     Input(String),
     Send,
     /// Remove a thread for everyone.
@@ -404,7 +448,9 @@ fn step(
     let mut prompt = String::new();
     let mut mine: HashSet<String> = seen;
     if let (Some(r), Some(text)) = (&repo, &said) {
-        if let Ok(id) = r.thread_post(&Post { thread: &tid, to: &[agent.name.clone()], body: text, ..Default::default() }) {
+        let mut recipients = vec![agent.name.clone()];
+        recipients.extend(person_mentions(text, r));
+        if let Ok(id) = r.thread_post(&Post { thread: &tid, to: &recipients, body: text, ..Default::default() }) {
             // It is handed over in the prompt below, so it must not be delivered again.
             let _ = r.thread_ack(&tid, &agent.name, std::slice::from_ref(&id));
             mine.insert(id);
@@ -481,6 +527,35 @@ impl App {
                     .padding([2, 8])
                     .style(theme::flat(false))
                     .on_press(pick(complete_mention(input, &a.name))),
+            );
+        }
+        container(chips).clip(true).into()
+    }
+
+    /// Suggestions for AI agents and eligible GitHub contributors in a code thread.
+    fn code_thread_mention_strip<'a>(&'a self, input: &str) -> Element<'a, Message> {
+        let agents = mention_matches(input, &agents());
+        let people = person_mention_matches(input, &self.members);
+        if agents.is_empty() && people.is_empty() {
+            return iced::widget::space::vertical().height(Length::Fixed(0.0)).into();
+        }
+        let mut chips = row![text("Mention").size(11).color(theme::TEXT_FAINT)].spacing(6).align_y(Alignment::Center);
+        let agent_count = agents.len().min(8);
+        for a in agents.into_iter().take(8) {
+            chips = chips.push(
+                button(text(format!("@{}", a.name)).size(12).color(theme::ACCENT))
+                    .padding([2, 8])
+                    .style(theme::flat(false))
+                    .on_press(Message::Ai(AiMsg::Input(complete_mention(input, &a.name)))),
+            );
+        }
+        let remaining = 8usize.saturating_sub(agent_count);
+        for login in people.into_iter().take(remaining) {
+            chips = chips.push(
+                button(text(format!("@{login}")).size(12).color(theme::ACCENT))
+                    .padding([2, 8])
+                    .style(theme::flat(false))
+                    .on_press(Message::Ai(AiMsg::Input(complete_mention(input, &login)))),
             );
         }
         container(chips).clip(true).into()
@@ -576,6 +651,7 @@ impl App {
     pub(crate) fn ai_update(&mut self, msg: AiMsg) -> Task<Message> {
         match msg {
             AiMsg::New => {
+                self.thread_menu = false;
                 let Some(root) = self.root.as_ref().map(|r| r.path.clone()) else { return Task::none() };
                 self.ai.push(AiThread {
                     root,
@@ -595,8 +671,19 @@ impl App {
             }
             AiMsg::Select(i) => {
                 if i < self.ai.len() {
+                    self.thread_menu = false;
                     self.ai_active = Some(i);
                     self.show_term = true;
+                    self.focus_term = false;
+                }
+            }
+            AiMsg::Close(i) => {
+                if self.ai_active == Some(i) {
+                    self.ai_active = None;
+                    self.agent_menu = false;
+                    self.thread_menu = false;
+                    self.focus_term = false;
+                    self.status = "Thread closed".into();
                 }
             }
             AiMsg::Input(s) => {
@@ -772,7 +859,7 @@ impl App {
         .align_y(Alignment::Center);
         column![
             crate::view::vscroll(list).anchor_bottom().width(Length::Fill).height(Length::Fill),
-            container(self.mention_strip(&t.input, |s| Message::Ai(AiMsg::Input(s)))).padding(Padding { top: 0.0, right: 14.0, bottom: 0.0, left: 14.0 }),
+            container(self.code_thread_mention_strip(&t.input)).padding(Padding { top: 0.0, right: 14.0, bottom: 0.0, left: 14.0 }),
             container(composer).padding(Padding { top: 10.0, right: 14.0, bottom: 10.0, left: 14.0 }),
         ]
         .into()

@@ -146,6 +146,8 @@ struct App {
     add_repo: AddRepo,
     /// The agent dropdown in the empty thread panel is open.
     agent_menu: bool,
+    /// The new-thread picker in the sidebar is open.
+    thread_menu: bool,
     /// Open submenu in the cascading main menu (index into `menus::MENUS`).
     submenu: usize,
     /// GitHub profile picture for the account chip.
@@ -296,6 +298,7 @@ pub enum Message {
     /// A menu entry was clicked: close the menu, then run the message.
     MenuPick(Box<Message>),
     ToggleTerminal,
+    ToggleAgentPanel,
     /// New terminal running the default shell (`None`) or the n-th detected agent.
     NewTerminal(Option<usize>),
     CloseTerminal,
@@ -314,6 +317,10 @@ pub enum Message {
     AddRepo(AddRepoMsg),
     /// Open or close the agent dropdown in the empty thread panel.
     AgentMenu(bool),
+    /// Open or close the sidebar's shell and agent picker.
+    ThreadMenu(bool),
+    /// Start a shell (`None`) or one of the listed agent threads.
+    StartThread(Option<usize>),
     /// Open a project from the sidebar's Projects list.
     OpenRecent(PathBuf),
     /// Click on a repository in the rail (None is the Home button).
@@ -431,6 +438,7 @@ impl App {
             collab_ui: CollabUi::default(),
             add_repo: AddRepo::default(),
             agent_menu: false,
+            thread_menu: false,
             submenu: 0,
             avatar: None,
             avatar_tried: false,
@@ -847,6 +855,7 @@ impl App {
     fn new_terminal(&mut self, profile: Option<usize>) {
         self.ai_active = None;
         self.agent_menu = false;
+        self.thread_menu = false;
         let profile = match profile {
             Some(i) => match self.agents.get(i) {
                 Some(p) => p.clone(),
@@ -1134,6 +1143,27 @@ impl App {
             Message::Collab(m) => return self.collab_update(m),
             Message::AddRepo(m) => return self.add_repo_update(m),
             Message::AgentMenu(open) => self.agent_menu = open,
+            Message::ThreadMenu(open) => self.thread_menu = open,
+            Message::StartThread(profile) => {
+                self.thread_menu = false;
+                self.agent_menu = false;
+                if let Some(i) = profile {
+                    if let Some(agent) = self.agents.get(i) {
+                        if !agent.installed {
+                            self.status = format!("{} isn't installed (not found on PATH)", agent.name);
+                            return Task::none();
+                        }
+                        if agent.name == "Claude Code" {
+                            if self.root.is_none() {
+                                self.status = "Open a project before starting an AI thread".into();
+                                return Task::none();
+                            }
+                            return self.update(Message::Ai(ai::AiMsg::New));
+                        }
+                    }
+                }
+                return self.update(Message::NewTerminal(profile));
+            }
             Message::Submenu(i) => self.submenu = i,
             Message::FitWindow(id, size) => {
                 let (w, h) = match size {
@@ -1344,20 +1374,30 @@ impl App {
                 return self.update(*inner);
             }
             Message::ToggleTerminal => {
-                if !self.show_term {
+                let terminal_visible = self.show_term && self.ai_thread().is_none() && self.term_active.is_some();
+                if terminal_visible && self.focus_term {
+                    self.show_term = false;
+                    self.focus_term = false;
+                } else {
+                    // Terminal is a separate destination from an agent conversation.
+                    // Keep running terminals, but never leave one selected beside Claude.
+                    self.ai_active = None;
                     self.show_term = true;
                     self.focus_term = true;
-                    if self.terms.sessions().is_empty() {
+                    if self.term_active.is_none() {
+                        self.term_active = self.terms.sessions().last().map(|s| s.id());
+                    }
+                    if self.term_active.is_none() {
                         self.new_terminal(None);
                     } else {
                         self.refresh_term_snapshot();
                     }
-                } else if self.focus_term {
-                    self.show_term = false;
-                    self.focus_term = false;
-                } else {
-                    self.focus_term = true;
                 }
+            }
+            Message::ToggleAgentPanel => {
+                self.show_term = !self.show_term;
+                self.focus_term = false;
+                self.agent_menu = false;
             }
             Message::NewTerminal(profile) => self.new_terminal(profile),
             Message::CloseTerminal => {
@@ -1369,6 +1409,7 @@ impl App {
             Message::TermSelect(id) => {
                 self.ai_active = None;
                 self.term_active = Some(id);
+                self.show_term = true;
                 self.focus_term = true;
                 self.refresh_term_snapshot();
             }
@@ -1765,7 +1806,7 @@ impl App {
             window::close_requests().map(Message::CloseWindow),
             window::resize_events().map(|(id, size)| Message::WindowSized(id, size)),
         ];
-        let thread_chat = self.show_term && self.term_active.is_none() && self.repo.is_some();
+        let thread_chat = self.show_term && self.ai_thread().is_none() && self.term_active.is_none() && self.repo.is_some();
         if self.chat_visible() || thread_chat {
             subs.push(iced::time::every(std::time::Duration::from_secs(15)).map(|_| Message::Chat(ChatMsg::Sync)));
         }

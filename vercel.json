@@ -2,10 +2,10 @@
   "version": 2,
   "builds": [
     { "src": "waitlist/**", "use": "@vercel/static" },
-    { "src": "api/**/*.js", "use": "@vercel/node" }
+    { "src": "waitlist/api/**/*.js", "use": "@vercel/node" }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/api/(.*)", "dest": "/waitlist/api/$1" },
     { "src": "/(.*)", "dest": "/waitlist/$1" }
   ]
 }

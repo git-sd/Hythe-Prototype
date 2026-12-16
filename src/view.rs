@@ -18,13 +18,13 @@ use crate::scm::ScmMsg;
 use crate::terminal_view::TerminalView;
 use crate::{menus, theme, App, Handle, Item, Message};
 
-pub(crate) const TITLE_H: f32 = 38.0;
+pub(crate) const TITLE_H: f32 = 36.0;
 /// Height of the bottom bar and the account chip beside it, so their rules line up.
-pub(crate) const BAR_H: f32 = 40.0;
+pub(crate) const BAR_H: f32 = 34.0;
 /// Height of every column's header row; a 1px rule runs under each at the same level.
-pub(crate) const TAB_H: f32 = 38.0;
+pub(crate) const TAB_H: f32 = 36.0;
 /// Default width of the sidebar.
-pub(crate) const LIST_W: f32 = 280.0;
+pub(crate) const LIST_W: f32 = 230.0;
 pub(crate) const AGENT_W: f32 = 470.0;
 pub(crate) const SCM_W: f32 = 340.0;
 pub(crate) const CHAT_W: f32 = 340.0;
@@ -112,7 +112,8 @@ impl App {
             mouse_area(
                 container(line(color).width(Length::Fixed(1.0)).height(Length::Fill))
                     .center_x(Length::Fixed(HANDLE_W))
-                    .height(Length::Fill),
+                    .height(Length::Fill)
+                    .style(theme::bg(theme::EDITOR_BG)),
             )
             .on_press(Message::DragStart(h))
             .interaction(iced::mouse::Interaction::ResizingHorizontally)
@@ -121,7 +122,8 @@ impl App {
             mouse_area(
                 container(line(color).width(Length::Fill).height(Length::Fixed(1.0)))
                     .center_y(Length::Fixed(HANDLE_W))
-                    .width(Length::Fill),
+                    .width(Length::Fill)
+                    .style(theme::bg(theme::EDITOR_BG)),
             )
             .on_press(Message::DragStart(h))
             .interaction(iced::mouse::Interaction::ResizingVertically)
@@ -582,44 +584,6 @@ impl App {
             if !active {
                 continue;
             }
-            // The open repository's threads: conversations with Claude, terminals and agents, then its files.
-            for (n, t) in self.ai.iter().enumerate().filter(|(_, t)| self.root.as_ref().is_some_and(|r| r.path == t.root)) {
-                list = list.push(list_row(
-                    row![
-                        space::horizontal().width(Length::Fixed(20.0)),
-                        icon(Icon::Sparkle, 13.0, dim),
-                        text(t.title.clone()).size(14).wrapping(text::Wrapping::None),
-                        space::horizontal(),
-                        if t.busy() { Element::from(dot(theme::ACCENT)) } else { space::horizontal().width(Length::Shrink).into() },
-                        button(icon(Icon::Close, 11.0, theme::TEXT_FAINT))
-                            .padding([0, 2])
-                            .style(theme::flat(false))
-                            .on_press(Message::Ai(crate::ai::AiMsg::Delete(n))),
-                    ]
-                    .spacing(8)
-                    .align_y(Alignment::Center)
-                    .into(),
-                    self.ai_active == Some(n),
-                    Message::Ai(crate::ai::AiMsg::Select(n)),
-                ));
-            }
-            for info in self.terms.list() {
-                let glyph = if self.agents.iter().any(|a| a.name == info.name) { Icon::Sparkle } else { Icon::Terminal };
-                list = list.push(drag_row(
-                    row![
-                        space::horizontal().width(Length::Fixed(20.0)),
-                        icon(glyph, 13.0, dim),
-                        text(info.name.clone()).size(14).wrapping(text::Wrapping::None),
-                        space::horizontal(),
-                        dot(if info.running { theme::ACCENT } else { theme::TEXT_FAINT }),
-                    ]
-                    .spacing(8)
-                    .align_y(Alignment::Center)
-                    .into(),
-                    self.term_active == Some(info.id),
-                    Item::Term(info.id),
-                ));
-            }
             // Files sit under a collapsible row, so the project reads like Zed's: threads first.
             if self.root.is_some() {
                 list = list.push(list_row(
@@ -664,27 +628,143 @@ impl App {
             }
         }
 
-        // New threads: a shell, or one of the coding agents found on this computer.
-        list = list.push(section("Threads", Some(Message::NewTerminal(None))));
-        if self.root.is_some() {
+        // One picker for shells and every supported coding agent.
+        list = list.push(section("Threads", None));
+        list = list.push(list_row(
+            row![
+                icon(Icon::Plus, 13.0, theme::TEXT_DIM),
+                text("New thread").size(14),
+                space::horizontal(),
+                icon(if self.thread_menu { Icon::ChevronDown } else { Icon::ChevronRight }, 11.0, theme::TEXT_DIM),
+            ]
+            .spacing(8)
+            .align_y(Alignment::Center)
+            .into(),
+            self.thread_menu,
+            Message::ThreadMenu(!self.thread_menu),
+        ));
+        if self.thread_menu {
+            let installed = self.agents.iter().filter(|a| a.installed).count();
             list = list.push(list_row(
-                row![icon(Icon::Terminal, 14.0, dim), text("New terminal").size(14).color(dim)]
+                row![
+                    space::horizontal().width(Length::Fixed(16.0)),
+                    icon(Icon::Terminal, 13.0, theme::ACCENT),
+                    text("Shell").size(13).color(theme::TEXT),
+                    space::horizontal(),
+                    text("Ready").size(11).color(theme::TEXT_FAINT),
+                ]
+                .spacing(8)
+                .align_y(Alignment::Center)
+                .into(),
+                false,
+                Message::StartThread(None),
+            ));
+            let mut order: Vec<usize> = (0..self.agents.len()).collect();
+            order.sort_by_key(|&i| !self.agents[i].installed);
+            for i in order {
+                let agent = &self.agents[i];
+                let tint = if agent.installed { theme::ACCENT } else { theme::TEXT_FAINT };
+                list = list.push(list_row(
+                    row![
+                        space::horizontal().width(Length::Fixed(16.0)),
+                        icon(Icon::Sparkle, 13.0, tint),
+                        text(agent.name.clone()).size(13).color(if agent.installed { theme::ACCENT } else { theme::TEXT_FAINT }),
+                        space::horizontal(),
+                        text(if agent.installed { "Installed" } else { "Not installed" }).size(11).color(tint),
+                    ]
                     .spacing(8)
                     .align_y(Alignment::Center)
                     .into(),
-                false,
-                Message::NewTerminal(None),
-            ));
-            for (i, agent) in self.agents.iter().enumerate().filter(|(_, a)| a.installed) {
-                list = list.push(list_row(
-                    row![icon(Icon::Sparkle, 14.0, dim), text(format!("New {} thread", agent.name)).size(14).color(dim)]
-                        .spacing(8)
-                        .align_y(Alignment::Center)
-                        .into(),
                     false,
-                    // Claude gets a conversation like Zed's; other agents run in a terminal.
-                    if agent.name == "Claude Code" { Message::Ai(crate::ai::AiMsg::New) } else { Message::NewTerminal(Some(i)) },
+                    Message::StartThread(Some(i)),
                 ));
+            }
+            list = list.push(container(text(format!("{installed} agents ready")).size(11).color(theme::TEXT_FAINT))
+                .padding([4, 12]));
+        }
+
+        let active_thread = self.ai_active.filter(|&n| self.ai.get(n).is_some_and(|t| self.root.as_ref().is_some_and(|r| r.path == t.root)));
+        let sessions = self.terms.list();
+        if active_thread.is_some() || !sessions.is_empty() {
+            list = list.push(section("Open", None));
+            if let Some(n) = active_thread {
+                let thread = &self.ai[n];
+                let close = button(icon(Icon::Close, 11.0, theme::TEXT_FAINT))
+                    .padding([3, 4])
+                    .style(theme::flat(false))
+                    .on_press(Message::Ai(crate::ai::AiMsg::Close(n)));
+                list = list.push(row![
+                    button(
+                        row![
+                            icon(Icon::Sparkle, 13.0, theme::ACCENT),
+                            text(thread.title.clone()).size(14).wrapping(text::Wrapping::None),
+                            space::horizontal(),
+                            if thread.busy() { Element::from(dot(theme::ACCENT)) } else { space::horizontal().width(Length::Shrink).into() },
+                        ]
+                        .spacing(8)
+                        .align_y(Alignment::Center),
+                    )
+                    .width(Length::Fill)
+                    .padding([5, 8])
+                    .style(theme::row(true))
+                    .on_press(Message::Ai(crate::ai::AiMsg::Select(n))),
+                    close,
+                ]
+                .spacing(2)
+                .align_y(Alignment::Center));
+            }
+            for info in sessions {
+                let glyph = if self.agents.iter().any(|a| a.name == info.name) { Icon::Sparkle } else { Icon::Terminal };
+                let active = self.term_active == Some(info.id);
+                let open = drag_row(
+                    row![
+                        icon(glyph, 13.0, if active { theme::ACCENT } else { dim }),
+                        text(info.name.clone()).size(14).wrapping(text::Wrapping::None),
+                        space::horizontal(),
+                        dot(if info.running { theme::ACCENT } else { theme::TEXT_FAINT }),
+                    ]
+                    .spacing(8)
+                    .align_y(Alignment::Center)
+                    .into(),
+                    active,
+                    Item::Term(info.id),
+                );
+                let close: Element<'_, Message> = if active {
+                    button(icon(Icon::Close, 11.0, theme::TEXT_FAINT))
+                        .padding([3, 4])
+                        .style(theme::flat(false))
+                        .on_press(Message::CloseTermTab(info.id))
+                        .into()
+                } else {
+                    space::horizontal().width(Length::Fixed(22.0)).into()
+                };
+                list = list.push(row![open, close].spacing(2).align_y(Alignment::Center));
+            }
+        }
+
+        if let Some(root) = &self.root {
+            list = list.push(section("Past threads", None));
+            let mut past_count = 0;
+            for (n, thread) in self.ai.iter().enumerate().filter(|(n, t)| Some(*n) != self.ai_active && root.path == t.root) {
+                past_count += 1;
+                let open = button(
+                    row![
+                        icon(Icon::Sparkle, 13.0, dim),
+                        text(thread.title.clone()).size(14).wrapping(text::Wrapping::None),
+                        space::horizontal(),
+                        if thread.busy() { Element::from(dot(theme::ACCENT)) } else { space::horizontal().width(Length::Shrink).into() },
+                    ]
+                    .spacing(8)
+                    .align_y(Alignment::Center),
+                )
+                .width(Length::Fill)
+                .padding([5, 8])
+                .style(theme::row(false))
+                .on_press(Message::Ai(crate::ai::AiMsg::Select(n)));
+                list = list.push(open);
+            }
+            if past_count == 0 {
+                list = list.push(container(text("No past threads yet").size(12).color(theme::TEXT_FAINT)).padding([4, 8]));
             }
         }
 

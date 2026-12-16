@@ -13,7 +13,7 @@ window.WAITLIST_CONFIG = {
   // >>> WAITLIST <<<
   // Visitors enter their email to join the waitlist instead of downloading.
   repoUrl: "https://github.com/git-sd/Hythe-Prototype",
-  waitlistUrl: "https://hythe.vercel.app/api/waitlist",
+  waitlistUrl: "/api/waitlist",
   waitlistButton: "Join the waitlist",
   waitlistTitle: "Join the waitlist",
   waitlistIntro: "Something big is coming. Join the waitlist and we'll let you know the moment Hythe is ready.",
