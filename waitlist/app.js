@@ -387,15 +387,15 @@
       var on = S.active === "f" + i;
       h += row('data-feat="' + i + '"', "in" + (on ? " on" : ""), ic("sparkle") + esc(f.thread) + (on ? '<span class="busy"></span>' : ""));
     });
+    h += '<div class="sh">Threads<span class="grow"></span><button class="ib" data-side="newThread" title="New thread">' + ic("plus") + "</button></div>";
     S.extras.forEach(function (x, i) {
       var on = S.active === "x" + i;
-      h += row('data-extra="' + i + '"', "in" + (on ? " on" : ""), ic("sparkle") + esc(x.title) + (on ? '<span class="busy"></span>' : ""));
+      h += row('data-extra="' + i + '"', "in" + (on ? " on" : ""), ic("sparkle") + "Hythe · " + esc(x.title) + (on ? '<span class="busy"></span>' : ""));
     });
     h += row('data-side="files"', "in dim", ic(S.filesOpen ? "chev" : "chevr") + "Files");
     if (S.filesOpen) Object.keys(FILES).forEach(function (p) {
       h += row('data-file="' + esc(p) + '"', "in2" + (S.file === p && !S.hist ? " on" : ""), ic("file") + esc(p.split("/").pop()) + ' <span class="faint">' + esc(p.indexOf("/") > 0 ? p.split("/")[0] : "") + "</span>");
     });
-    h += '<div class="sh">Threads<span class="grow"></span><button class="ib" data-side="newThread" title="New thread">' + ic("plus") + "</button></div>";
     side.innerHTML = h;
   }
 
@@ -425,7 +425,7 @@
     saveFeed();
     S.active = "x" + i; S.cur = -1; S.focus = "thread"; S.so = false;
     setTabs();
-    $("tTitle").textContent = S.extras[i].title;
+    $("tTitle").textContent = "Hythe · " + S.extras[i].title;
     $("tAvs").innerHTML = AV.you;
     feed.innerHTML = S.store[S.active] || '<p class="hint">A fresh thread.<br>Say something, or @mention an agent.</p>';
     drawSide(); drawEditor();
