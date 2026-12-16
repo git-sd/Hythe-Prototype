@@ -14,19 +14,53 @@
   var md = document.querySelector('meta[name="description"]');
   if (md) md.content = C.sub || "";
 
-  // ---------- install: download the installer served by this site ----------
-  var downloadUrl = C.installUrl || C.repoUrl;
-  function pointInstallLinks() {
-    document.querySelectorAll("[data-install]").forEach(function (l) {
-      l.href = downloadUrl;
-      l.removeAttribute("target");
-      l.removeAttribute("rel");
-      l.setAttribute("download", "");
+  // ---------- waitlist: email signup ----------
+  var waitlistUrl = C.waitlistUrl || C.repoUrl;
+  var wform = $("wform");
+  var wemail = $("wemail");
+  var wmsg = $("wmsg");
+  if (wemail) wemail.placeholder = C.waitlistPlaceholder || "";
+  document.querySelectorAll("[data-waitlist]").forEach(function (l) {
+    l.href = "#waitlist";
+  });
+  document.querySelectorAll("[data-repo]").forEach(function (l) { l.href = C.repoUrl; });
+
+  function waitlistStatus(text, ok) {
+    wmsg.textContent = text;
+    wmsg.style.color = ok ? varComputed("--added") : varComputed("--removed");
+  }
+  function varComputed(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || (name === "--added" ? "#a1c181" : "#d07277");
+  }
+
+  if (wform) {
+    wform.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = wemail.value.trim();
+      if (!email) return;
+      var btn = wform.querySelector("button[type=submit]");
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      fetch(waitlistUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+      }).then(function (r) {
+        btn.disabled = false;
+        btn.textContent = C.waitlistButton || "Join the waitlist";
+        if (r.ok) {
+          wform.reset();
+          waitlistStatus("You're on the waitlist — we'll be in touch.", true);
+        } else {
+          r.text().then(function (t) { waitlistStatus("Couldn't sign up: " + (t || r.status), false); });
+        }
+      }).catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = C.waitlistButton || "Join the waitlist";
+        waitlistStatus("Couldn't sign up — try again later.", false);
+      });
     });
   }
-  pointInstallLinks();
-  document.querySelectorAll("[data-repo]").forEach(function (l) { l.href = C.repoUrl; });
-  document.querySelectorAll("[data-guide]").forEach(function (l) { l.href = C.guideUrl; });
 
   // ---------- helpers for the demo ----------
   var F = C.features || [];
@@ -523,7 +557,7 @@
     account: function (b) {
       openPop(b, [
         { label: "Settings", icon: "gear", run: function () { toast("Settings live in the real app"); } },
-        { label: "Install Hythe", icon: "arrow", run: function () { window.location.href = downloadUrl; } }
+        { label: "Join waitlist", icon: "arrow", run: function () { $("wform").scrollIntoView({ behavior: "smooth", block: "center" }); } }
       ]);
     }
   };

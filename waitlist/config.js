@@ -1,6 +1,6 @@
 // ============================================================
 //  EDIT THIS FILE to change all copy, features, the tech list
-//  and where the install button points.
+//  and where the waitlist button points.
 // ============================================================
 window.WAITLIST_CONFIG = {
   name: "Hythe",
@@ -10,15 +10,15 @@ window.WAITLIST_CONFIG = {
   headline: "One thread for your team and your agents.",
   sub: "Hythe is a code editor where teammates and AI agents like Claude and Copilot work in the same conversation, right next to the code they're changing.",
 
-  // >>> INSTALL <<<
-  // The installer is served from this site so visitors download without leaving it.
+  // >>> WAITLIST <<<
+  // Visitors enter their email to join the waitlist instead of downloading.
   repoUrl: "https://github.com/git-sd/Hythe-Prototype",
-  installUrl: "/downloads/Hythe-Setup.exe",
-  guideUrl: "https://github.com/git-sd/Hythe-Prototype/blob/main/INSTALL.md",
-  installButton: "Download for Windows",
-  installTitle: "Install",
-  installIntro: "Download the installer and double-click it. Windows asks for admin rights to install into Program Files. No compiling, no Rust. Hythe keeps itself up to date.",
-  installNote: "64-bit Windows 10 or 11 (x64). You need git for source control. Agents are optional: Hythe uses whichever ones you have installed.",
+  waitlistUrl: "https://hythe.vercel.app/api/waitlist",
+  waitlistButton: "Join the waitlist",
+  waitlistTitle: "Join the waitlist",
+  waitlistIntro: "Hythe isn't ready for download yet. Enter your email and we'll let you know when it is.",
+  waitlistNote: "No spam. We'll email you once Hythe is available, and you can unsubscribe at any time.",
+  waitlistPlaceholder: "you@example.com",
   footer: "© Hythe",
 
   // >>> AGENTS <<<  The coding-agent CLIs Hythe looks for on your PATH (see src/ai.rs).
@@ -47,8 +47,8 @@ window.WAITLIST_CONFIG = {
       a: "No. Live cursors and edits travel through hythe-relay, a small server you run yourself, on your own computer or any machine your team can reach." },
     { q: "Do my teammates all need Hythe?",
       a: "To join a thread or edit live, yes. Anyone else just sees a normal git repository with one extra branch for the threads." },
-    { q: "How do I install it?",
-      a: "Download Hythe-Setup from this website and double-click it. Windows asks for admin rights to install into Program Files. It adds a Start menu shortcut and updates itself whenever a new version is out. Nothing to compile." },
+    { q: "When will Hythe be ready?",
+      a: "Hythe is a prototype under active development. Join the waitlist and we'll email you when it's available for download." },
     { q: "What do I need?",
       a: "64-bit Windows 10 or 11 (x64) and git. You do not need Rust. Agents are optional: install any you want to use and Hythe finds them." },
     { q: "Is this finished?",
