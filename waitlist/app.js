@@ -391,6 +391,10 @@
       }
     });
     h += '<div class="sh">Threads<span class="grow"></span><button class="ib" data-side="newThread" title="New thread">' + ic("plus") + "</button></div>";
+    F.forEach(function (f, i) {
+      var on = S.active === "f" + i;
+      h += row('data-feat="' + i + '"', "in" + (on ? " on" : ""), ic(f.icon || "sparkle") + esc(f.thread) + (on ? '<span class="busy"></span>' : ""));
+    });
     S.extras.forEach(function (x, i) {
       var on = S.active === "x" + i;
       h += row('data-extra="' + i + '"', "in" + (on ? " on" : ""), ic("sparkle") + "Hythe · " + esc(x.title) + (on ? '<span class="busy"></span>' : ""));
